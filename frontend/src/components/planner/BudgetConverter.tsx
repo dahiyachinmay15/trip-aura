@@ -32,27 +32,27 @@ export default function BudgetConverter({
   const currencyOptions = currencies.map((code) => ({ value: code, label: code }));
 
   return (
-    <aside className="budget-converter" aria-labelledby="budget-converter-title">
+    <section className="budget-converter" aria-labelledby="budget-converter-title">
       <header className="converter-head">
-        <span className="converter-icon" aria-hidden><ArrowRightLeft size={17} /></span>
+        <span className="converter-icon" aria-hidden><ArrowRightLeft size={14} /></span>
         <div>
           <h3 id="budget-converter-title">Currency converter</h3>
-          <p className="small muted">Set a budget in your own money.</p>
+          <p className="small muted">Your budget in the destination currency.</p>
         </div>
       </header>
 
       <label className="field converter-field">
-        <span>You have</span>
+        <span className="pass-label">You have</span>
         <NumberInput min={0} value={amount} onValue={onAmount} aria-label="Amount in your currency" />
       </label>
       <div className="field converter-field">
-        <span>Your currency</span>
+        <span className="pass-label">Your currency</span>
         <Select label="Your currency" value={currency} onChange={onCurrency} options={currencyOptions}
                 searchable={currencyOptions.length > 8} />
       </div>
 
       <div className="converter-result" aria-live="polite" aria-atomic="true">
-        <span className="pass-label">Trip currency{targetCountry ? ` · ${targetCountry}` : ""}</span>
+        <span className="pass-label converter-target">Trip currency{targetCountry ? ` · ${targetCountry}` : ""}</span>
         {!targetCurrency ? (
           <p className="small muted">Choose a city to see its suggested currency.</p>
         ) : converted === null ? (
@@ -80,7 +80,7 @@ export default function BudgetConverter({
           </>
         )}
       </div>
-      <p className="converter-foot small muted">Reference rates update daily and are cached for up to 12 hours. Bank and card rates may differ.</p>
-    </aside>
+      <p className="converter-foot small muted">Daily reference rates; bank and card rates may differ.</p>
+    </section>
   );
 }

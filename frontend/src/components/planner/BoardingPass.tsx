@@ -1,4 +1,5 @@
 import { Plane } from "lucide-react";
+import type { ReactNode } from "react";
 import type { TripRequest, TripStyle } from "../../types";
 import { cityMark, fmtDay, fmtMoney, pretty } from "../../utils";
 
@@ -18,7 +19,7 @@ function Cell({ label, value, wide }: { label: string; value: string; wide?: boo
  * The trip so far, drawn as a boarding pass that fills in while the traveller answers. It shows only what was
  * entered: nothing here is estimated or invented.
  */
-export default function BoardingPass({ req, step, steps }: { req: TripRequest; step: number; steps: number }) {
+export default function BoardingPass({ req, step, steps, children }: { req: TripRequest; step: number; steps: number; children?: ReactNode }) {
   const city = req.destination_city.split(",")[0].trim();
   const rest = req.destination_city.split(",").slice(1).join(",").trim();
   const stay = req.accommodation.name_or_address.split(",")[0].trim();
@@ -57,6 +58,8 @@ export default function BoardingPass({ req, step, steps }: { req: TripRequest; s
             + (req.must_see!.length > 2 ? ` +${req.must_see!.length - 2}` : "")} />
         )}
       </dl>
+
+      {children && <div className="pass-converter">{children}</div>}
 
       <footer className="pass-foot">
         <span className="pass-barcode" aria-hidden />
