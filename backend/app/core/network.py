@@ -39,6 +39,7 @@ SLOW_MS = 3000   # requests slower than this are logged at INFO even when they s
 # path -> Cache-Control for successful GETs; every other API response is "no-store"
 CACHE_RULES: dict[str, str] = {
     "/api/meta/options": "public, max-age=3600",       # the form's choices: change only with a release
+    "/api/meta/exchange-rate": "public, max-age=3600", # reference rates update daily; the response includes source + date
     "/api/geo/cities": "public, max-age=86400",        # the offline GeoNames index: same answer for the same query
     "/api/meta/status": "no-cache",                    # may be stored, but must be revalidated (cheap with the ETag)
 }

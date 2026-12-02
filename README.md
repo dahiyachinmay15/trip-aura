@@ -21,7 +21,7 @@ Give it a city and where you're staying, plus your dates, budget, interests, die
 - **Real places, not map noise.** Using free open data only, the planner prefers places that Wikidata, Wikipedia or two independent map sources know; at most one small neighbourhood park a day; it drops shops, junctions, rentals and offices that map data files as sights or cafes, and keeps bars and meat places away from vegetarian, Jain and vegan travellers.
 - **Photos and directions, free.** Point at a place to see its photo from Wikimedia Commons (for places Wikidata knows), and every stop has a Directions link that opens Google Maps with no key.
 - **Honest numbers.** Every rating and price says where it came from, estimates are labelled, and the fit score never uses outside ratings.
-- **Any currency, local one first.** Plan in any of 150 currencies. Pick a city and the form offers the one used there (EUR for Lisbon, PKR for Karachi) in one click. Rates come from the European Central Bank where it publishes them, and from ExchangeRate-API otherwise.
+- **Any currency, local one first.** Plan in any of 150 currencies. Pick a city and the form offers the one used there (EUR for Lisbon, PKR for Karachi). A separate side-panel converter turns a budget in your currency into the destination currency as you type; apply it to the trip budget with one click. It shows the reference-rate source and date: ECB where available, ExchangeRate-API otherwise. Rates are refreshed by those services daily and cached for up to 12 hours, so bank and card rates may differ.
 - **Type it instead.** A one-sentence description fills in the whole form; city and interest matching handle typos.
 - **Try a different start.** The free-text planner offers rotating trip examples, and a saved itinerary can be edited and rebuilt without starting over. The new plan replaces the old one only after it is ready, with a short Undo option.
 - **Your must-sees, always in.** Name up to ten places you don't want to miss, or tap them on a map. Each one is fitted into a day when it is open, spread over the trip, and the plan says plainly if one could not fit.
@@ -63,7 +63,7 @@ flowchart LR
    - Each stop then gets a transport leg with alternatives.
 5. **Cost and explain.** Fares, meals and fees come from a country price index plus currency conversion. Estimates and verified amounts are kept apart, and over-budget plans get savings suggestions.
 
-**Network behavior:** the API returns a request ID and timing header so a server error can be traced without logging the text a traveller entered. Public form choices, city suggestions and status use cache headers and ETags; trip plans and address searches are marked `no-store`. Larger responses use gzip. The browser retries temporary GET failures and shares identical GETs already in progress; outbound open-data requests reuse connections, retry selected temporary failures and briefly pause a host after repeated failures.
+**Network behavior:** the API returns a request ID and timing header so a server error can be traced without logging the text a traveller entered. Public form choices, exchange-rate quotes, city suggestions and status use cache headers and ETags; trip plans and address searches are marked `no-store`. Larger responses use gzip. The browser retries temporary GET failures and shares identical GETs already in progress; outbound open-data requests reuse connections, retry selected temporary failures and briefly pause a host after repeated failures.
 
 | Folder | What lives there |
 |---|---|
@@ -144,6 +144,7 @@ See [HANDOFF.md](HANDOFF.md#8-deployment-status) for deployment details and outs
 | GET | `/api/geo/reverse?lat=&lng=` | The nearest address to a point picked on the map |
 | POST | `/api/nlp/parse-trip` | Free-text description → form fields |
 | GET | `/api/meta/options` | Planner choices: interests, food, pace, style, transport and currencies |
+| GET | `/api/meta/exchange-rate?from=INR&to=EUR` | Supported currency quote with source and rate date |
 | GET | `/api/meta/status` · `/api/health` | Configuration status · health check |
 | POST | `/api/routes/compare` | Compare transport options between two points |
 

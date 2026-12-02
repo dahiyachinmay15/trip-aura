@@ -1,8 +1,10 @@
 from __future__ import annotations
 
-from fastapi import APIRouter
+from fastapi import APIRouter, Query
 
 from app.core.config import DataMode, get_settings
+from app.core.errors import TripAuraError
+from app.routers.deps import get_itinerary_service
 from app.schemas.trip import (
     PRESET_DIETS, PRESET_FOOD_CATEGORIES, PRESET_INTERESTS, SUPPORTED_CURRENCIES, AccommodationType, Pace, TransportMode,
     TripStyle,
@@ -74,3 +76,13 @@ def options() -> dict:
         "accommodation_types": [a.value for a in AccommodationType],
         "currencies": ["INR"] if s.data_mode == DataMode.MOCK else list(SUPPORTED_CURRENCIES),
     }
+
+
+@router.get("/exchange-rate")
+def exchange_rate(from_currency: str = Query(alias="from", min_length=3, max_length=3),
+                  to_currency: str = Query(alias="to", min_length=3, max_length=3)) -> dict:
+    """Quote a supported currency pair from the same sources used to price itineraries."""
+    src, dst = from_currency.upper(), to_currency.upper()
+    if src not in SUPPORTED_CURRENCIES or dst not in SUPPORTED_CURRENCIES:
+        raise TripAuraError("Choose two supported three-letter currency codes.")
+    return get_itinerary_service().fx.quote(src, dst)

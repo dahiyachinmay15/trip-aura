@@ -210,6 +210,14 @@ export interface ApiOptions {
   paces: Pace[]; trip_styles: TripStyle[]; accommodation_types: string[]; currencies: string[];
 }
 
+export interface ExchangeRateQuote {
+  from: string;
+  to: string;
+  rate: number;
+  source: string;
+  as_of: string | null;
+}
+
 
 export interface CitySuggestion {
   id: number; name: string; region: string; country: string; country_code: string;

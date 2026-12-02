@@ -1,4 +1,4 @@
-import type { AddressSuggestion, ApiErrorBody, ApiOptions, ApiStatus, CitySuggestion, Itinerary, LatLng, ParsedTrip, TripRequest } from "../types";
+import type { AddressSuggestion, ApiErrorBody, ApiOptions, ApiStatus, CitySuggestion, ExchangeRateQuote, Itinerary, LatLng, ParsedTrip, TripRequest } from "../types";
 
 // Empty in production when Vercel rewrites /api/* to the backend, and locally (Vite proxy).
 const BASE = (import.meta.env.VITE_API_BASE_URL as string | undefined)?.replace(/\/$/, "") ?? "";
@@ -105,6 +105,8 @@ export const api = {
   // the app's own wake-up loop retries this one slowly while a sleeping server starts
   status: () => request<ApiStatus>("/api/meta/status", { retries: 0 }),
   options: () => request<ApiOptions>("/api/meta/options"),
+  exchangeRate: (from: string, to: string) => request<ExchangeRateQuote>(
+    `/api/meta/exchange-rate?from=${encodeURIComponent(from)}&to=${encodeURIComponent(to)}`),
   // a first visit to a city takes 10 to 20 s, a server waking from sleep up to a minute more
   previewTrip: (req: TripRequest) =>
     request<Itinerary>("/api/trips/preview", { method: "POST", body: JSON.stringify(req), timeoutMs: 150_000 }),

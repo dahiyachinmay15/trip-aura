@@ -13,6 +13,7 @@ import { Skeleton } from "../ui/Skeleton";
 import Stepper from "../ui/Stepper";
 import BoardingPass from "./BoardingPass";
 import ChipSelect from "./ChipSelect";
+import BudgetConverter from "./BudgetConverter";
 
 const STYLE: Record<TripStyle, { label: string; hint: string }> = {
   budget: { label: "Lowest cost", hint: "Cheaper meals, free or cheap sights, walking and public transport." },
@@ -82,6 +83,8 @@ export default function TripForm({ options, status, submitting, onSubmit, prefil
   const [pinned, setPinned] = useState<LatLng | null>(null);         // exact accommodation point (suggestion or map)
   const [picking, setPicking] = useState<"stay" | "sight" | null>(null);   // which map is open
   const [sightQuery, setSightQuery] = useState("");
+  const [converterAmount, setConverterAmount] = useState(15000);
+  const [converterCurrency, setConverterCurrency] = useState("INR");
   // the destination country's own currency, offered as a one-click choice
   const [local, setLocal] = useState<{ currency: string; country: string } | null>(null);
   const panels = useRef<(HTMLElement | null)[]>([]);
@@ -100,6 +103,8 @@ export default function TripForm({ options, status, submitting, onSubmit, prefil
     if (!prefill || prefill.version === appliedPrefill.current) return;
     appliedPrefill.current = prefill.version;
     const f = prefill.parsed.fields;
+    if (typeof f.budget === "number") setConverterAmount(f.budget);
+    if (f.currency && options.currencies.includes(f.currency)) setConverterCurrency(f.currency);
     setReq((r) => ({
       ...r,
       ...Object.fromEntries(Object.entries(f).filter(([k, v]) => k !== "accommodation" && v !== undefined)),
@@ -435,7 +440,18 @@ export default function TripForm({ options, status, submitting, onSubmit, prefil
         </p>
       </form>
 
-      <BoardingPass req={req} step={step} steps={STEPS.length} />
+      <div className="planner-sidebar">
+        <BoardingPass req={req} step={step} steps={STEPS.length} />
+        <BudgetConverter amount={converterAmount} currency={converterCurrency} currencies={options.currencies}
+                         targetCurrency={local?.currency ?? null} targetCountry={local?.country ?? null}
+                         onAmount={setConverterAmount} onCurrency={setConverterCurrency}
+                         onUse={(amount, currency) => {
+                           set("budget", amount);
+                           set("currency", currency);
+                           moved.current = true;
+                           setStep(2);
+                         }} />
+      </div>
 
       <Sheet open={!!picking && !!cityLoc} onClose={() => setPicking(null)}
              title={picking === "sight" ? "Add a place you don't want to miss" : "Where are you staying?"}>

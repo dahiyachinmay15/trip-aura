@@ -11,6 +11,7 @@ from __future__ import annotations
 import logging
 import threading
 import time
+from datetime import datetime, timezone
 
 import httpx
 
@@ -32,6 +33,7 @@ class FxService:
         self._rates: dict[str, float] = {}
         self._source: dict[str, str] = {}
         self._date: str | None = None
+        self._open_date: str | None = None
         self._fetched = 0.0
         self._lock = threading.Lock()
 
@@ -51,6 +53,11 @@ class FxService:
                     raise ValueError(f"result={data.get('result')}")
                 for k, v in data.get("rates", {}).items():
                     rates[k], source[k] = float(v), OPEN_ER
+                stamp = data.get("time_last_update_unix")
+                if isinstance(stamp, (int, float)):
+                    self._open_date = datetime.fromtimestamp(stamp, timezone.utc).date().isoformat()
+                else:
+                    self._open_date = str(data.get("time_last_update_utc") or "")[:16] or None
             except (httpx.HTTPError, ValueError) as exc:
                 errors.append(f"open rates: {exc.__class__.__name__}")
         try:
@@ -94,3 +101,24 @@ class FxService:
         if src.upper() == dst.upper():
             return amount
         return amount / self.usd_to(src) * self.usd_to(dst)
+
+    def quote(self, src: str, dst: str) -> dict[str, float | str | None]:
+        """Return a traceable cross-rate quote using the same sources as itinerary costs."""
+        src, dst = src.upper(), dst.upper()
+        if src == dst:
+            return {"from": src, "to": dst, "rate": 1.0, "source": "Same currency", "as_of": None}
+        src_per_usd, dst_per_usd = self.usd_to(src), self.usd_to(dst)
+        # USD is the base unit, not a fetched rate, so attribute only the non-USD rates in this pair.
+        used = list(dict.fromkeys(self._source[c] for c in (src, dst) if c != "USD" and c in self._source))
+        dates = []
+        for source in used:
+            date = self._date if source == ECB else self._open_date
+            if date:
+                dates.append(f"{source}: {date}")
+        return {
+            "from": src,
+            "to": dst,
+            "rate": dst_per_usd / src_per_usd,
+            "source": " + ".join(used),
+            "as_of": "; ".join(dates) or None,
+        }
