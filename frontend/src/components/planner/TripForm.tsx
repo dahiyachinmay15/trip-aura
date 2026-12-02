@@ -442,15 +442,17 @@ export default function TripForm({ options, status, submitting, onSubmit, prefil
 
       <div className="planner-sidebar">
         <BoardingPass req={req} step={step} steps={STEPS.length} />
-        <BudgetConverter amount={converterAmount} currency={converterCurrency} currencies={options.currencies}
-                         targetCurrency={local?.currency ?? null} targetCountry={local?.country ?? null}
-                         onAmount={setConverterAmount} onCurrency={setConverterCurrency}
-                         onUse={(amount, currency) => {
-                           set("budget", amount);
-                           set("currency", currency);
-                           moved.current = true;
-                           setStep(2);
-                         }} />
+        {step === 2 && (
+          <BudgetConverter amount={converterAmount} currency={converterCurrency} currencies={options.currencies}
+                           targetCurrency={local?.currency ?? null} targetCountry={local?.country ?? null}
+                           onAmount={setConverterAmount} onCurrency={setConverterCurrency}
+                           onUse={(amount, currency) => {
+                             set("budget", amount);
+                             set("currency", currency);
+                             moved.current = true;
+                             setStep(2);
+                           }} />
+        )}
       </div>
 
       <Sheet open={!!picking && !!cityLoc} onClose={() => setPicking(null)}

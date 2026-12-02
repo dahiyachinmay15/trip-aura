@@ -410,7 +410,7 @@ button.mobile-link { display: flex; align-items: center; gap: 10px; width: 100%;
 .pick[aria-pressed="true"] strong { color: var(--primary); }
 
 .pass {
-  position: sticky; top: 84px; min-width: 0; overflow: hidden; border-radius: var(--r-xl);
+  position: relative; min-width: 0; overflow: hidden; border-radius: var(--r-xl);
   background: linear-gradient(165deg, var(--surface-3), var(--surface) 55%); border: 1px solid var(--line-strong); box-shadow: var(--shadow-3);
 }
 .pass-top { display: flex; justify-content: space-between; gap: 12px; padding: 14px 20px; border-bottom: 1px dashed var(--line-strong); font: 600 .72rem/1.4 var(--font-mono); letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
@@ -456,7 +456,6 @@ button.mobile-link { display: flex; align-items: center; gap: 10px; width: 100%;
 @keyframes settle { from { opacity: 0; transform: translateY(5px); } }
 @media (max-width: 960px) {
   .planner-grid { grid-template-columns: minmax(0, 1fr); }
-  .pass { position: static; }
   .planner-sidebar { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; }
 }
 @media (max-width: 640px) {
