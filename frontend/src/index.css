@@ -450,7 +450,7 @@ button.mobile-link { display: flex; align-items: center; gap: 10px; width: 100%;
 .converter-rate { margin: 0; color: var(--ink-2); font-size: .8rem; }
 .converter-source { margin: 0; overflow-wrap: anywhere; }
 .converter-result > .small { margin: 0; }
-.converter-apply { width: 100%; margin-top: 4px; }
+.converter-apply { justify-self: start; min-height: 36px; margin-top: 4px; padding-inline: 12px; font-size: .88rem; }
 .converter-error { display: grid; gap: 6px; color: var(--blush-ink); font-size: .86rem; overflow-wrap: anywhere; }
 .converter-foot { margin: 0; line-height: 1.45; }
 @keyframes settle { from { opacity: 0; transform: translateY(5px); } }

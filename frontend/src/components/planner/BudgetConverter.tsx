@@ -1,4 +1,4 @@
-import { ArrowRight, ArrowRightLeft } from "lucide-react";
+import { ArrowLeft, ArrowRightLeft } from "lucide-react";
 import { useSWR } from "../../lib/swr";
 import { api } from "../../services/api";
 import type { ExchangeRateQuote } from "../../types";
@@ -73,9 +73,9 @@ export default function BudgetConverter({
                 </p>
               </>
             )}
-            <button type="button" className="btn btn-primary converter-apply"
+            <button type="button" className="btn btn-primary converter-apply" aria-label="Apply converted budget to trip form"
                     onClick={() => onUse(converted, targetCurrency)} disabled={amount <= 0}>
-              Use this trip budget <ArrowRight size={15} aria-hidden />
+              <ArrowLeft size={15} aria-hidden /> Apply to form
             </button>
           </>
         )}
